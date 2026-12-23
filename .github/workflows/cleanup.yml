@@ -1,0 +1,92 @@
+name: Clean completed feedback
+on:
+  issues:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Remove ZIPs for completed reports
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: feedback-cleanup
+  cancel-in-progress: false
+jobs:
+  clean:
+    if: github.repository == 'ObjectiveSev/marvel-champions-builds' && (github.event_name == 'workflow_dispatch' || github.event.issue.state_reason == 'completed')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APPLY: ${{ github.event_name == 'issues' || inputs.apply }}
+    steps:
+      - name: Prune completed reports and mark their attachments
+        shell: bash
+        run: |
+          set -eu
+          gh auth setup-git
+          git init -q
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --depth=1 origin refs/heads/feedback-files
+          git read-tree FETCH_HEAD
+          python3 - <<'PY'
+          import json, os, re, subprocess
+
+          def run(*args):
+              return subprocess.check_output(args, text=True).strip()
+
+          repo = os.environ['GITHUB_REPOSITORY']
+          api = f'repos/{repo}/issues'
+          base = f'https://github.com/{repo}/blob/feedback-files/'
+          link = re.compile(
+              r'^\*\*Zip\*\* \(state, log and pictures of the screen\): '
+              r'\[(feedback_[A-Za-z0-9_.-]+\.zip)\]\(' + re.escape(base)
+              + r'(feedback/\d{4}-\d{2}-\d{2}/\1)\)\r?$', re.M)
+          def eligible(issue):
+              return (issue['state'] == 'closed' and issue.get('state_reason') == 'completed'
+                      and issue['user']['login'] == repo.split('/')[0]
+                      and 'feedback' in [label['name'] for label in issue['labels']])
+
+          # Reconcile all reports so coalesced events and partial retries are safe.
+          pages = json.loads(run('gh','api','--paginate','--slurp',api+'?state=all&per_page=100'))
+          reports = [i for page in pages for i in page if 'pull_request' not in i]
+          files = set(run('git','ls-files').splitlines())
+          pending = {}
+          for issue in reports:
+              body = issue['body'] or ''
+              matches = list(link.finditer(body))
+              if not eligible(issue) or len(matches) != 1:
+                  continue
+              path = matches[0][2]
+              if any(base+path in (other['body'] or '') and not eligible(other) for other in reports):
+                  continue
+              print('Report', issue['number'], path, 'present', path in files, flush=True)
+              pending[issue['number']] = (body, path)
+
+          if os.environ['APPLY'] != 'true':
+              raise SystemExit()
+          remove = files.intersection(path for body,path in pending.values())
+          if remove:
+              # Refuse the push if another upload changed the branch.
+              old = run('git','rev-parse','FETCH_HEAD')
+              run('git','update-index','--force-remove','--',*sorted(remove))
+              tree = run('git','write-tree')
+              new = run('git','-c','user.name=github-actions[bot]',
+                        '-c','user.email=41898282+github-actions[bot]@users.noreply.github.com',
+                        'commit-tree',tree,'-p',old,'-m','Remove completed feedback attachments')
+              ref = 'refs/heads/feedback-files'
+              run('git','push','origin',f'{new}:{ref}')
+
+          for number,(body,path) in pending.items():
+              url = f'{api}/{number}'
+              current = json.loads(run('gh','api',url))
+              if current['body'] != body or not eligible(current):
+                  continue
+              run("gh","api","-X","POST",url+"/labels","-f","labels[]=fixed","--silent")
+              updated = link.sub('**Zip** removed after resolution.',body)
+              subprocess.run(['gh','api','-X','PATCH',url,'--input','-','--silent'],
+                             input=json.dumps({'body':updated}),text=True,check=True)
+          PY
