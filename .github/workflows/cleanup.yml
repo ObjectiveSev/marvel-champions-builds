@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: Remove ZIPs for completed reports
+        description: Remove completed ZIPs and discard feedback-files history
         type: boolean
         default: false
 permissions:
@@ -69,16 +69,19 @@ jobs:
           if os.environ['APPLY'] != 'true':
               raise SystemExit()
           remove = files.intersection(path for body,path in pending.values())
-          if remove:
+          old = run('git','rev-parse','FETCH_HEAD')
+          # A manual apply can compact previously deleted ZIPs without new removals.
+          parents = run('git','cat-file','-p',old).split('\n\n',1)[0]
+          if remove or (os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch' and '\nparent ' in parents):
               # Refuse the push if another upload changed the branch.
-              old = run('git','rev-parse','FETCH_HEAD')
-              run('git','update-index','--force-remove','--',*sorted(remove))
+              if remove:
+                  run('git','update-index','--force-remove','--',*sorted(remove))
               tree = run('git','write-tree')
               new = run('git','-c','user.name=github-actions[bot]',
                         '-c','user.email=41898282+github-actions[bot]@users.noreply.github.com',
-                        'commit-tree',tree,'-p',old,'-m','Remove completed feedback attachments')
+                        'commit-tree',tree,'-m','Compact feedback storage after cleanup')
               ref = 'refs/heads/feedback-files'
-              run('git','push','origin',f'{new}:{ref}')
+              run('git','push',f'--force-with-lease={ref}:{old}','origin',f'{new}:{ref}')
 
           for number,(body,path) in pending.items():
               url = f'{api}/{number}'
