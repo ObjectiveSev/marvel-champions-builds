@@ -43,8 +43,8 @@ jobs:
           base = f'https://github.com/{repo}/blob/feedback-files/'
           link = re.compile(
               r'^\*\*Zip\*\* \(state, log and pictures of the screen\): '
-              r'\[(feedback_[A-Za-z0-9_.-]+\.zip)\]\(' + re.escape(base)
-              + r'(feedback/\d{4}-\d{2}-\d{2}/\1)\)\r?$', re.M)
+              r'\[(feedback_[A-Za-z0-9_.-]+)\.zip\]\(' + re.escape(base)
+              + r'(feedback/\d{4}-\d{2}-\d{2}/\1(?:_\d{10})?\.zip)\)\r?$', re.M)
           def eligible(issue):
               return (issue['state'] == 'closed' and issue.get('state_reason') == 'completed'
                       and issue['user']['login'] == repo.split('/')[0]
