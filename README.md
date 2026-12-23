@@ -5,13 +5,14 @@ Test versions of a scripted Marvel Champions card game, for the testers.
 ## Download
 
 Open **[Releases](https://github.com/ObjectiveSev/marvel-champions-builds/releases)** and take
-the newest one: `...-windows.zip` for Windows, `...-macos.zip` for Mac. Install steps are in the
-README inside each zip.
+the newest one: `...-windows.zip` for Windows, `...-macos.zip` for Mac, `...-linux.zip` for
+Linux. Install steps are in the README inside each zip.
 
 - **Windows:** unzip, double-click `MarvelChampionsScripted.exe`. If SmartScreen warns you, click
   "More info" then "Run anyway" (the build isn't signed).
 - **Mac:** unzip, right-click "Marvel Champions Scripted.app", choose Open, then Open again. If it
   still won't open: System Settings > Privacy & Security > "Open Anyway".
+- **Linux:** unzip, then `chmod +x MarvelChampionsScripted.x86_64` and run it.
 
 ## Get an email when there's a new version
 
@@ -20,6 +21,12 @@ you each time a version comes out (you need a free GitHub account).
 
 ## Found a bug or have an idea?
 
-In the game, click **Feedback** in the top bar right when it happens. Pick Bug, UI enhancement or
-Other, write what you expected, save the zip and send it to Sev on WhatsApp. The zip has pictures
-of the screen, the game state and the log, so the game can be replayed exactly.
+1. In the game, click **Feedback** in the top bar right when it happens. Pick the kind, write
+   what you expected and save the zip (it opens in your Downloads).
+2. Click **Open the feedback page** in the game (or
+   [open it here](https://github.com/ObjectiveSev/marvel-champions-builds/issues/new?template=feedback.yml)),
+   fill it in and drag the zip into it. You need a free GitHub account.
+3. Each report is checked and fixed; the issue is closed with a link to the fix and the version
+   that has it.
+
+No GitHub account? Send the zip to Sev on WhatsApp instead.

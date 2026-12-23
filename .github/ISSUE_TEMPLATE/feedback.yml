@@ -1,0 +1,37 @@
+name: Feedback from a game
+description: A bug, a rules question or an idea, with the zip the game saved
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind?
+      options:
+        - Bug (something went wrong)
+        - UI enhancement (it works, but could be clearer or nicer)
+        - Rules (I think the game got a rule wrong)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in the zip's feedback.txt, or on the Releases page you downloaded from.
+      placeholder: "0.8.1"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: "Rhino was stunned but still got a boost card..."
+    validations:
+      required: true
+  - type: textarea
+    id: zip
+    attributes:
+      label: The zip from the Feedback button
+      description: Drag the zip here (it opens in your Downloads). It has pictures of the screen, the game state and the log, so the game can be replayed exactly.
+      placeholder: Drop the feedback_....zip file here
+    validations:
+      required: true
