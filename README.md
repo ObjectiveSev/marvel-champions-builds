@@ -21,7 +21,7 @@ you each time a version comes out (you need a free GitHub account).
 
 ## Found a bug or have an idea?
 
-1. In the game, press **F2** anywhere (or click **Feedback** in the top bar) right when it happens. Pick the kind, write
+1. In the game, press **F2** anywhere (on a Mac: **fn+F2** or **Cmd+Shift+F**), or click **Feedback** in the top bar, right when it happens. Pick the kind, write
    what you expected and save the zip (it opens in your Downloads).
 2. Click **Open the feedback page** in the game (or
    [open it here](https://github.com/ObjectiveSev/marvel-champions-builds/issues/new?template=feedback.yml)),
