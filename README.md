@@ -10,8 +10,10 @@ Linux. Install steps are in the README inside each zip.
 
 - **Windows:** unzip, double-click `MarvelChampionsScripted.exe`. If SmartScreen warns you, click
   "More info" then "Run anyway" (the build isn't signed).
-- **Mac:** unzip, right-click "Marvel Champions Scripted.app", choose Open, then Open again. If it
-  still won't open: System Settings > Privacy & Security > "Open Anyway".
+- **Mac:** unzip and double-click "Marvel Champions Scripted.app". The first time, macOS says
+  "Apple could not verify…": click **Done** (not Move to Trash), open **System Settings > Privacy
+  & Security**, scroll down and click **Open Anyway** next to Marvel Champions Scripted, then
+  **Open**. Only once per version: the game isn't signed with a paid Apple developer ID.
 - **Linux:** unzip, then `chmod +x MarvelChampionsScripted.x86_64` and run it.
 
 ## Get an email when there's a new version
