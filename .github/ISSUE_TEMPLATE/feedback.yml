@@ -10,6 +10,7 @@ body:
       options:
         - Bug (something went wrong)
         - UI enhancement (it works, but could be clearer or nicer)
+        - Feature request (something you would like the game to have)
         - Rules (I think the game got a rule wrong)
         - Other
     validations:
